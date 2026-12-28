@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>VEILFALL — Dark Fantasy 3D Adventure</title>
+  <link rel="icon" type="image/jpeg" href="./icon.jpg" />
+  <meta name="theme-color" content="#0d0b14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="game-canvas"></canvas>
+    <div id="crt-overlay" class="hidden"></div>
+    <div id="damage-flash"></div>
+    <div id="veil-flash"></div>
+  </div>
+
+  <!-- TITLE SCREEN -->
+  <div id="title-screen">
+    <div class="title-bg" style="background-image: url('./thumbnail.jpg')"></div>
+    <div class="title-vignette"></div>
+    <div class="title-content">
+      <div class="title-eyebrow">PLAYSTATION 2 ERA • DARK FANTASY 3D ADVENTURE</div>
+      <h1 class="title-logo">VEILFALL</h1>
+      <div class="title-subtitle">Хроники Варендора • Глава I–VII</div>
+      <div class="title-menu">
+        <button id="btn-continue" class="ps2-btn primary hidden">ПРОДОЛЖИТЬ</button>
+        <button id="btn-new-game" class="ps2-btn primary">НОВАЯ ИГРА</button>
+        <button id="btn-title-settings" class="ps2-btn">НАСТРОЙКИ</button>
+        <button id="btn-title-controls" class="ps2-btn">УПРАВЛЕНИЕ</button>
+        <button id="btn-title-credits" class="ps2-btn">ТИТРЫ</button>
+      </div>
+      <div class="title-footer">WASD + Мышь (ПК) • Сенсорный джойстик и кнопки (iPhone / Android)</div>
+    </div>
+  </div>
+
+  <!-- MAIN HUD -->
+  <div id="hud" class="hidden">
+    <!-- Top Left: Player Bars -->
+    <div class="hud-top-left">
+      <div class="hud-portrait">
+        <span class="portrait-name">КАЙ</span>
+        <span id="hud-level" class="portrait-lvl">УР. 1</span>
+      </div>
+      <div class="bars-col">
+        <div class="bar-wrap hp"><div id="bar-hp" class="bar-fill"></div><span id="txt-hp" class="bar-txt">100/100</span></div>
+        <div class="bar-wrap stam"><div id="bar-stam" class="bar-fill"></div><span id="txt-stam" class="bar-txt">100</span></div>
+        <div class="bar-wrap mana"><div id="bar-mana" class="bar-fill"></div><span id="txt-mana" class="bar-txt">100</span></div>
+        <div class="hud-stats-row">
+          <span id="hud-gold" class="stat-pill gold">🪙 50</span>
+          <span id="hud-potions" class="stat-pill potion">🧪 3</span>
+          <span id="hud-weapon" class="stat-pill weapon">⚔️ Клинок странника</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top Center: Region Banner & Boss Bar -->
+    <div class="hud-top-center">
+      <div id="region-banner" class="region-banner">
+        <div id="region-name" class="region-name">The Odd Inn</div>
+        <div id="region-sub" class="region-sub">Таверна на краю леса</div>
+      </div>
+      <div id="boss-bar-wrap" class="boss-bar-wrap hidden">
+        <div class="boss-name-row">
+          <span id="boss-name">АРХИТЕКТОР — ХРАНИТЕЛЬ ГРАНИЦ</span>
+          <span id="boss-phase">ФАЗА I</span>
+        </div>
+        <div class="boss-bar"><div id="boss-hp-fill" class="boss-hp-fill"></div></div>
+      </div>
+    </div>
+
+    <!-- Top Right: Minimap + Quick Buttons -->
+    <div class="hud-top-right">
+      <div class="minimap-box">
+        <canvas id="minimap-canvas" width="136" height="136"></canvas>
+        <div id="compass-dir" class="compass-dir">N</div>
+      </div>
+      <div class="hud-quick-btns">
+        <button id="btn-hud-quests" class="icon-btn" title="Журнал (J)">📜</button>
+        <button id="btn-hud-inv" class="icon-btn" title="Инвентарь (I)">🎒</button>
+        <button id="btn-hud-map" class="icon-btn" title="Путевые камни (M)">🗺️</button>
+        <button id="btn-hud-cam" class="icon-btn" title="Камера 1/3 лицо (V)">👁️</button>
+        <button id="btn-hud-menu" class="icon-btn" title="Меню (Esc)">⚙️</button>
+      </div>
+    </div>
+
+    <!-- Left Objective Tracker -->
+    <div id="objective-box" class="objective-box">
+      <div id="obj-chapter" class="obj-chapter">ГЛАВА 1 • НЕЗНАКОМЕЦ ИЗ НИОТКУДА</div>
+      <div id="obj-title" class="obj-title">Поговори с Бартоломью у The Odd Inn</div>
+      <div id="obj-dist" class="obj-dist">Цель: 15 м</div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Interaction Prompt -->
+    <div id="interact-prompt" class="interact-prompt hidden">
+      <span class="prompt-key">E</span>
+      <span id="interact-label">Поговорить с Бартоломью</span>
+    </div>
+
+    <!-- Crosshair (for 1st person / aim) -->
+    <div id="crosshair" class="hidden">+</div>
+
+    <!-- Desktop Combat Hint -->
+    <div id="pc-hints" class="pc-hints">
+      <span>ЛКМ / F — Атака</span>
+      <span>Пробел — Прыжок</span>
+      <span>Shift — Уворот</span>
+      <span>ПКМ / B — Блок</span>
+      <span>Q — Импульс Завесы</span>
+      <span>R — Зелье</span>
+      <span>E — Действие</span>
+    </div>
+
+    <!-- Mobile Touch Controls (auto-shown on touch devices or toggleable) -->
+    <div id="mobile-controls" class="mobile-controls hidden">
+      <div id="joystick-zone" class="joystick-zone">
+        <div class="joystick-base">
+          <div id="joystick-knob" class="joystick-knob"></div>
+        </div>
+      </div>
+      <div class="mobile-actions">
+        <button id="m-btn-interact" class="m-btn interact hidden">💬 E</button>
+        <div class="m-combat-cluster">
+          <button id="m-btn-attack" class="m-btn attack">⚔️</button>
+          <button id="m-btn-veil" class="m-btn veil">✨</button>
+          <button id="m-btn-dodge" class="m-btn dodge">💨</button>
+          <button id="m-btn-block" class="m-btn block">🛡️</button>
+          <button id="m-btn-potion" class="m-btn potion">🧪</button>
+          <button id="m-btn-jump" class="m-btn jump">⬆️</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DIALOGUE OVERLAY -->
+  <div id="dialogue-overlay" class="dialogue-overlay hidden">
+    <div class="dialogue-box">
+      <div class="dialogue-header">
+        <span id="dlg-speaker" class="dlg-speaker">Бартоломью</span>
+        <span id="dlg-role" class="dlg-role">Владелец The Odd Inn</span>
+      </div>
+      <div id="dlg-text" class="dlg-text"></div>
+      <div id="dlg-choices" class="dlg-choices"></div>
+    </div>
+  </div>
+
+  <!-- MODAL CONTAINER (Inventory, Quests, Shop, Forge, Map, Settings, Controls, Credits, Pause) -->
+  <div id="modal-overlay" class="modal-overlay hidden">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="modal-title">МЕНЮ</h2>
+        <button id="modal-close" class="modal-close">✕</button>
+      </div>
+      <div id="modal-tabs" class="modal-tabs hidden"></div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- CHAPTER 7 CANON ENDING OVERLAY -->
+  <div id="ending-overlay" class="ending-overlay hidden">
+    <div class="ending-portal"></div>
+    <div class="ending-content">
+      <div id="ending-speaker" class="ending-speaker"></div>
+      <div id="ending-line" class="ending-line"></div>
+      <div id="ending-logo" class="ending-logo hidden">
+        <h1>VEILFALL</h1>
+        <p>TO BE CONTINUED…</p>
+        <div class="ending-actions">
+          <button id="btn-ending-free" class="ps2-btn primary">ПРОДОЛЖИТЬ ИССЛЕДОВАНИЕ</button>
+          <button id="btn-ending-title" class="ps2-btn">В ГЛАВНОЕ МЕНЮ</button>
+        </div>
+      </div>
+      <button id="btn-ending-next" class="ps2-btn primary">ДАЛЕЕ ▸</button>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
